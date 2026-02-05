@@ -1,0 +1,124 @@
+/* Styles personnalisés pour l'application */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.liste_classes {
+    padding: 1rem;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+.liste_etudiant {
+    padding: 1rem;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+.liste_enseignant {
+    padding: 1rem;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+.liste_etudiant>h3{
+    color: rgb(14, 25, 34);
+    font-size: 18px;
+    border-bottom: solid rgb(31, 143, 255) 2px;
+    padding-bottom: 4px;
+}
+.liste_classes>h3{
+    color: rgb(14, 25, 34);
+    font-size: 18px;
+    border-bottom: solid rgb(31, 143, 255) 2px;
+    padding-bottom: 4px;
+}
+.liste_enseignant>h3{
+    color: rgb(14, 25, 34);
+    font-size: 18px;
+    border-bottom: solid rgb(31, 143, 255) 2px;
+    padding-bottom: 4px;
+}
+.bi-person-badge,
+.bi-box-seam, .bi-people{
+    color: rgb(31, 143, 255);
+}
+#liste_etudiant{
+    width: 100%;
+}
+#liste_classes{
+    width: 100%;
+}
+#liste_enseignant{
+    width: 100%;
+}
+tr>th{
+    color: rgb(31, 143, 255);
+    padding-bottom: 0.5rem;
+}
+.card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.badge {
+    padding: 0.5em 0.8em;
+}
+
+.btn {
+    border-radius: 5px;
+}
+
+.modal-content {
+    border-radius: 10px;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+/* Animation pour les cartes */
+.card:hover {
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Styles pour le dashboard */
+.card.bg-primary,
+.card.bg-success,
+.card.bg-info,
+.card.bg-warning {
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}
+
+/* Styles pour la page de connexion */
+.login-body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+.login-card {
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}

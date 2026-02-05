@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Paramètres Globaux{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-gear"></i> Paramètres Globaux
+</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar"></i> Gestion des Années</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ajouter_annee') }}">
+                    <div class="mb-3">
+                        <label for="annee" class="form-label">Année Académique</label>
+                        <input type="text" class="form-control" id="annee" name="annee" placeholder="2024-2025" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <input type="text" class="form-control" id="description" name="description" placeholder="Description de l'année">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="active" name="active">
+                            <label class="form-check-label" for="active">
+                                Année active
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Gestion des Barèmes</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ajouter_bareme') }}">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">Nom du Barème</label>
+                        <input type="text" class="form-control" id="nom" name="nom" placeholder="Excellent, Bien, etc." required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="valeur_min" class="form-label">Note Min</label>
+                            <input type="number" step="0.01" class="form-control" id="valeur_min" name="valeur_min" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="valeur_max" class="form-label">Note Max</label>
+                            <input type="number" step="0.01" class="form-control" id="valeur_max" name="valeur_max" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mention" class="form-label">Mention</label>
+                        <input type="text" class="form-control" id="mention" name="mention" placeholder="Très Bien, Bien, etc." required>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-calculator"></i> Gestion des Unités</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ajouter_unite') }}">
+                    <div class="mb-3">
+                        <label for="nom_unite" class="form-label">Nom de l'Unité</label>
+                        <input type="text" class="form-control" id="nom_unite" name="nom" placeholder="ECTS, Crédits, etc." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="coefficient" class="form-label">Coefficient</label>
+                        <input type="number" step="0.01" class="form-control" id="coefficient" name="coefficient" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description_unite" class="form-label">Description</label>
+                        <textarea class="form-control" id="description_unite" name="description" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-info">
+                        <i class="bi bi-plus-circle"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Gestion des Filières</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ajouter_filiere') }}">
+                    <div class="mb-3">
+                        <label for="nom_filiere" class="form-label">Nom de la Filière</label>
+                        <input type="text" class="form-control" id="nom_filiere" name="nom" placeholder="Informatique, Gestion, etc." required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="niveau" class="form-label">Niveau</label>
+                            <select class="form-control" id="niveau" name="niveau" required>
+                                <option value="L1">L1</option>
+                                <option value="L2">L2</option>
+                                <option value="L3">L3</option>
+                                <option value="M1">M1</option>
+                                <option value="M2">M2</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="annee_filiere" class="form-label">Année</label>
+                            <input type="number" class="form-control" id="annee_filiere" name="annee" placeholder="2024" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-plus-circle"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-collection"></i> Gestion des Unités d'Enseignement</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ajouter_unite_enseignement') }}">
+                    <div class="mb-3">
+                        <label for="nom_ue" class="form-label">Nom de l'Unité d'Enseignement</label>
+                        <input type="text" class="form-control" id="nom_ue" name="nom" placeholder="Communication, Mathématiques, etc." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="coefficient_ue" class="form-label">Coefficient</label>
+                        <input type="number" step="0.01" class="form-control" id="coefficient_ue" name="coefficient" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description_ue" class="form-label">Description</label>
+                        <textarea class="form-control" id="description_ue" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="matieres" class="form-label">Matières incluses</label>
+                        <select multiple class="form-control" id="matieres" name="matieres">
+                            {% for matiere in matieres %}
+                            <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs matières.</small>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="bi bi-plus-circle"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Années Académiques</h5>
+            </div>
+            <div class="card-body">
+                {% if annees %}
+                <ul class="list-group list-group-flush">
+                    {% for annee in annees %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ annee.annee }}
+                        {% if annee.active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucune année définie.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Barèmes de Notes</h5>
+            </div>
+            <div class="card-body">
+                {% if baremes %}
+                <ul class="list-group list-group-flush">
+                    {% for bareme in baremes %}
+                    <li class="list-group-item">
+                        <strong>{{ bareme.nom }}</strong><br>
+                        <small class="text-muted">{{ bareme.valeur_min }}-{{ bareme.valeur_max }}: {{ bareme.mention }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucun barème défini.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Unités de Crédit</h5>
+            </div>
+            <div class="card-body">
+                {% if unites %}
+                <ul class="list-group list-group-flush">
+                    {% for unite in unites %}
+                    <li class="list-group-item">
+                        <strong>{{ unite.nom }}</strong> ({{ unite.coefficient }})<br>
+                        <small class="text-muted">{{ unite.description or 'Aucune description' }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucune unité définie.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Filières</h5>
+            </div>
+            <div class="card-body">
+                {% if filieres %}
+                <ul class="list-group list-group-flush">
+                    {% for filiere in filieres %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ filiere.nom }}</strong><br>
+                            <small class="text-muted">{{ filiere.niveau }} - {{ filiere.annee }}</small>
+                        </div>
+                        <a href="{{ url_for('supprimer_filiere', id=filiere.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette filière ?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucune filière définie.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Unités d'Enseignement</h5>
+            </div>
+            <div class="card-body">
+                {% if unites_enseignement %}
+                <ul class="list-group list-group-flush">
+                    {% for unite in unites_enseignement %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ unite.nom }}</strong> ({{ unite.coefficient }})<br>
+                            <small class="text-muted">{{ unite.description or 'Aucune description' }}</small>
+                            {% if unite.matieres %}
+                            <br><small>Matières: {% for matiere in unite.matieres %}{{ matiere.nom }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('supprimer_unite_enseignement', id=unite.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette unité d\'enseignement ?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucune unité d'enseignement définie.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Rôles{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-shield-lock"></i> Gestion des Rôles et Accès
+</h2>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Utilisateurs et leurs Rôles</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Login</th>
+                        <th>Rôle Actuel</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for utilisateur in utilisateurs %}
+                    <tr>
+                        <td>{{ utilisateur.nom }}</td>
+                        <td>{{ utilisateur.prenom }}</td>
+                        <td>{{ utilisateur.login }}</td>
+                        <td>
+                            {% if utilisateur.role == 'admin' %}
+                                <span class="badge bg-danger">Administrateur</span>
+                            {% elif utilisateur.role == 'enseignant' %}
+                                <span class="badge bg-warning">Enseignant</span>
+                            {% elif utilisateur.role == 'etudiant' %}
+                                <span class="badge bg-info">Étudiant</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ utilisateur.role }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('modifier_role', id=utilisateur.id) }}" class="d-inline">
+                                <select name="role" class="form-select form-select-sm d-inline-block w-auto">
+                                    <option value="admin" {% if utilisateur.role == 'admin' %}selected{% endif %}>Administrateur</option>
+                                    <option value="enseignant" {% if utilisateur.role == 'enseignant' %}selected{% endif %}>Enseignant</option>
+                                    <option value="etudiant" {% if utilisateur.role == 'etudiant' %}selected{% endif %}>Étudiant</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary ms-2">Modifier</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Droits d'Accès par Rôle</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-person-fill-gear text-danger"></i> Administrateur</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Gestion complète des utilisateurs</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Configuration des paramètres globaux</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Accès à toutes les données</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Gestion des rôles et permissions</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-person-fill text-warning"></i> Enseignant</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Saisie des notes et absences</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Consultation des bulletins</li>
+                            <li><i class="bi bi-x-circle text-danger"></i> Pas d'accès aux paramètres</li>
+                            <li><i class="bi bi-x-circle text-danger"></i> Accès limité aux données</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-person-fill text-info"></i> Étudiant</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Consultation de son bulletin</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Soumission de demandes</li>
+                            <li><i class="bi bi-x-circle text-danger"></i> Pas d'accès aux notes d'autrui</li>
+                            <li><i class="bi bi-x-circle text-danger"></i> Accès en lecture seule</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

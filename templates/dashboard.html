@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Gestion Étudiants{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-speedometer2"></i> Tableau de Bord
+</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Étudiants</h6>
+                        <h2 class="mb-0">{{ stats.nb_etudiants }}</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Classes</h6>
+                        <h2 class="mb-0">{{ stats.nb_classes }}</h2>
+                    </div>
+                    <i class="bi bi-building" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Matières</h6>
+                        <h2 class="mb-0">{{ stats.nb_matieres }}</h2>
+                    </div>
+                    <i class="bi bi-journal-text" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Enseignants</h6>
+                        <h2 class="mb-0">{{ stats.nb_enseignants }}</h2>
+                    </div>
+                    <i class="bi bi-person-badge" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="gestions">
+    <div class="liste_classes">
+        <h3><i class="bi bi-box-seam"></i>&nbsp;Gestion des classes</h3>
+        <table id="liste_classes">
+            <thead>
+                <tr>
+                    <th>Nom de la classe</th>
+                    <th>Filiere</th>
+                    <th>Nombre d'étudiants</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for classe in classes %}
+                <tr>
+                    <td>{{ classe.nom }}</td>
+                    <td>{{ classe.filiere.nom if classe.filiere else 'N/A' }}</td>
+                    <td>{{ classe.etudiants|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="liste_etudiant">
+        <h3><i class="bi bi-people"></i>&nbsp;Gestion des étudiants</h3>
+        <table id="liste_etudiant">
+            <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Classe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for etudiant in etudiants %}
+                <tr>
+                    <td>{{ etudiant.matricule }}</td>
+                    <td>{{ etudiant.nom }}</td>
+                    <td>{{ etudiant.prenom }}</td>
+                    <td>{{ etudiant.classe.nom if etudiant.classe else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="liste_enseignant">
+        <h3><i class="bi bi-person-badge"></i>&nbsp;Gestion des enseignants</h3>
+        <table id="liste_enseignant">
+            <thead>
+                <tr>
+                    <th>ID Enseignant</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Matière</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enseignant in enseignants %}
+                <tr>
+                    <td>{{ enseignant.id }}</td>
+                    <td>{{ enseignant.nom }}</td>
+                    <td>{{ enseignant.prenom }}</td>
+                    <td>N/A</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Notes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard-data"></i> Gestion des Notes</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ajouterModal">
+        <i class="bi bi-plus-circle"></i> Ajouter une note
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Matière</th>
+                        <th>Note</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for note in notes %}
+                    <tr>
+                        <td>{{ note.etudiant.prenom }} {{ note.etudiant.nom }}</td>
+                        <td>{{ note.matiere.nom }}</td>
+                        <td>
+                            <span class="badge {% if note.valeur >= 10 %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ note.valeur }}/20
+                            </span>
+                        </td>
+                        <td><small>{{ note.type_evaluation }}</small></td>
+                        <td><small>{{ note.date_ajout.strftime('%d/%m/%Y') }}</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="modifierNote({{ note.id }}, {{ note.valeur }}, '{{ note.type_evaluation }}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <a href="{{ url_for('supprimer_note', id=note.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer cette note?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Aucune note enregistrée</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter -->
+<div class="modal fade" id="ajouterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter une Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('ajouter_note') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Étudiant</label>
+                        <select class="form-select" name="etudiant_id" required>
+                            <option value="">Sélectionner un étudiant</option>
+                            {% for etudiant in etudiants %}
+                            <option value="{{ etudiant.id }}">{{ etudiant.prenom }} {{ etudiant.nom }} ({{ etudiant.matricule }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Matière</label>
+                        <select class="form-select" name="matiere_id" required>
+                            <option value="">Sélectionner une matière</option>
+                            {% for matiere in matieres %}
+                            <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note (0-20)</label>
+                        <input type="number" step="0.25" min="0" max="20" class="form-control" name="valeur" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type d'évaluation</label>
+                        <select class="form-select" name="type_evaluation">
+                            <option value="Examen">Examen</option>
+                            <option value="CC">Contrôle Continu</option>
+                            <option value="TP">Travaux Pratiques</option>
+                            <option value="TD">Travaux Dirigés</option>
+                            <option value="Projet">Projet</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modifier -->
+<div class="modal fade" id="modifierModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modifier la Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="formModifier">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Note (0-20)</label>
+                        <input type="number" step="0.25" min="0" max="20" class="form-control" name="valeur" id="edit_valeur" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type d'évaluation</label>
+                        <select class="form-select" name="type_evaluation" id="edit_type">
+                            <option value="Examen">Examen</option>
+                            <option value="CC">Contrôle Continu</option>
+                            <option value="TP">Travaux Pratiques</option>
+                            <option value="TD">Travaux Dirigés</option>
+                            <option value="Projet">Projet</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Modifier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function modifierNote(id, valeur, type) {
+    document.getElementById('formModifier').action = '/notes/modifier/' + id;
+    document.getElementById('edit_valeur').value = valeur;
+    document.getElementById('edit_type').value = type;
+    new bootstrap.Modal(document.getElementById('modifierModal')).show();
+}
+</script>
+{% endblock %}

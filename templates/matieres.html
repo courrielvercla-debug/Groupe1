@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Matières{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-journal-text"></i> Gestion des Matières</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ajouterModal">
+        <i class="bi bi-plus-circle"></i> Ajouter une matière
+    </button>
+</div>
+
+<div class="alert alert-info">
+    <strong>Total des crédits:</strong> {{ total_credits }} / 60 crédits
+    {% if total_credits == 60 %}
+    <i class="bi bi-check-circle-fill text-success"></i>
+    {% elif total_credits > 60 %}
+    <i class="bi bi-exclamation-triangle-fill text-warning"></i> Attention: Total supérieur à 60!
+    {% else %}
+    <i class="bi bi-exclamation-triangle-fill text-warning"></i> Attention: Total inférieur à 60!
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Matière</th>
+                        <th>Coefficient</th>
+                        <th>Crédit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for matiere in matieres %}
+                    <tr>
+                        <td><strong>{{ matiere.nom }}</strong></td>
+                        <td><span class="badge bg-primary">{{ matiere.coefficient }}</span></td>
+                        <td><span class="badge bg-success">{{ matiere.credit }} crédits</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="modifierMatiere({{ matiere.id }}, '{{ matiere.nom }}', {{ matiere.coefficient }}, {{ matiere.credit }})">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </button>
+                            <a href="{{ url_for('supprimer_matiere', id=matiere.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette matière?')">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Aucune matière enregistrée</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter -->
+<div class="modal fade" id="ajouterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter une Matière</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('ajouter_matiere') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nom de la matière</label>
+                        <input type="text" class="form-control" name="nom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Coefficient</label>
+                        <input type="number" step="0.5" class="form-control" name="coefficient" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Crédit</label>
+                        <input type="number" class="form-control" name="credit" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modifier -->
+<div class="modal fade" id="modifierModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modifier la Matière</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="formModifier">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nom de la matière</label>
+                        <input type="text" class="form-control" name="nom" id="edit_nom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Coefficient</label>
+                        <input type="number" step="0.5" class="form-control" name="coefficient" id="edit_coefficient" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Crédit</label>
+                        <input type="number" class="form-control" name="credit" id="edit_credit" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Modifier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function modifierMatiere(id, nom, coefficient, credit) {
+    document.getElementById('formModifier').action = '/matieres/modifier/' + id;
+    document.getElementById('edit_nom').value = nom;
+    document.getElementById('edit_coefficient').value = coefficient;
+    document.getElementById('edit_credit').value = credit;
+    new bootstrap.Modal(document.getElementById('modifierModal')).show();
+}
+</script>
+{% endblock %}

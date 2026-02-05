@@ -1,0 +1,14 @@
+matières
+algorithme				crédit 8	coef 3.0
+base de données				crédit 7	coef 3.0
+Framework web				crédit 6	coef 2.5
+gestion de projets			crédit 5	coef 2.0
+anglais					crédit 5	coef 2.0
+technique de communication		crédit 4	coef 1.5
+droit					crédit 5	coef 1.5
+réseaux télécoms			crédit 10	coef 3.0
+électronique				crédit 10	coef 2.5
+
+admin par défaut
+login: admin
+mot de passe hash: admin123

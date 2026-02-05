@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Classes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> Gestion des Classes</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ajouterModal">
+        <i class="bi bi-plus-circle"></i> Ajouter une classe
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Filière</th>
+                        <th>Nombre d'étudiants</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for classe in classes %}
+                    <tr>
+                        <td><strong>{{ classe.nom }}</strong></td>
+                        <td>{{ classe.filiere.nom if classe.filiere else '-' }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ classe.etudiants|length }} étudiants</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('supprimer_classe', id=classe.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr? Cela supprimera tous les étudiants de cette classe.')">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Aucune classe enregistrée</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter -->
+<div class="modal fade" id="ajouterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter une Classe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('ajouter_classe') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nom de la classe</label>
+                        <input type="text" class="form-control" name="nom" placeholder="Ex: L1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Filière</label>
+                        <input type="text" class="form-control" name="filiere" placeholder="Ex: Réseaux et Télécommunications" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

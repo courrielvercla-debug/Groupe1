@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Demandes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-earmark-text"></i> Gestion des Demandes</h2>
+    {% if session.user_role == 'etudiant' %}
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ajouterModal">
+        <i class="bi bi-plus-circle"></i> Nouvelle demande
+    </button>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Statut</th>
+                        <th>Date de soumission</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                    <tr>
+                        <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                        <td>{{ demande.type_demande }}</td>
+                        <td>{{ demande.description }}</td>
+                        <td>
+                            {% if demande.statut == 'en_attente' %}
+                                <span class="badge bg-warning">En attente</span>
+                            {% elif demande.statut == 'ouvert' %}
+                                <span class="badge bg-info">Ouvert</span>
+                            {% elif demande.statut == 'approuvee' %}
+                                <span class="badge bg-success">Approuvée</span>
+                            {% elif demande.statut == 'rejetee' %}
+                                <span class="badge bg-danger">Rejetée</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ demande.date_soumission.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if session.user_role == 'admin' %}
+                            {% if demande.statut == 'en_attente' %}
+                            <button class="btn btn-sm btn-success" onclick="traiterDemande({{ demande.id }}, 'approuvee')">
+                                <i class="bi bi-check-circle"></i> Approuver
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="traiterDemande({{ demande.id }}, 'rejetee')">
+                                <i class="bi bi-x-circle"></i> Rejeter
+                            </button>
+                            {% endif %}
+                            <a href="{{ url_for('supprimer_demande', id=demande.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% elif session.user_role == 'enseignant' %}
+                            {% if demande.statut in ['en_attente', 'ouvert'] %}
+                            <button class="btn btn-sm btn-danger" onclick="traiterDemande({{ demande.id }}, 'rejetee')">
+                                <i class="bi bi-x-circle"></i> Rejeter
+                            </button>
+                            {% endif %}
+                            <a href="{{ url_for('supprimer_demande', id=demande.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% elif session.user_role == 'etudiant' and demande.statut in ['en_attente', 'ouvert'] %}
+                            <a href="{{ url_for('supprimer_demande', id=demande.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande?')">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Aucune demande trouvée</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter Demande -->
+{% if session.user_role == 'etudiant' %}
+<div class="modal fade" id="ajouterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nouvelle Demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('ajouter_demande') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Type de demande</label>
+                        <select class="form-select" name="type_demande" required>
+                            <option value="">Sélectionner un type</option>
+                            <option value="certificat">Certificat de scolarité</option>
+                            <option value="attestation">Attestation de réussite</option>
+                            <option value="relevé">Relevé de notes</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="3" placeholder="Décrivez votre demande..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Soumettre</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Traiter Demande -->
+<div class="modal fade" id="traiterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Traiter la Demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="formTraiter">
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir <span id="actionText"></span> cette demande?</p>
+                    <input type="hidden" name="statut" id="statutInput">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="btnTraiter">Confirmer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function traiterDemande(id, statut) {
+    document.getElementById('formTraiter').action = '/demandes/traiter/' + id;
+    document.getElementById('statutInput').value = statut;
+    document.getElementById('actionText').textContent = statut === 'approuvee' ? 'approuver' : 'rejeter';
+    document.getElementById('btnTraiter').className = statut === 'approuvee' ? 'btn btn-success' : 'btn btn-danger';
+    new bootstrap.Modal(document.getElementById('traiterModal')).show();
+}
+</script>
+{% endblock %}

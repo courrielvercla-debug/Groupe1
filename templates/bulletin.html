@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Bulletin - {{ etudiant.prenom }} {{ etudiant.nom }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-earmark-text"></i> Bulletin de Notes</h2>
+    {% if user.role == 'admin' %}
+    <a href="{{ url_for('bulletin_pdf', etudiant_id=etudiant.id) }}" class="btn btn-danger">
+        <i class="bi bi-file-pdf"></i> Télécharger PDF
+    </a>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Informations Étudiant</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Nom:</strong> {{ etudiant.nom }}</p>
+                <p><strong>Prénom:</strong> {{ etudiant.prenom }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Matricule:</strong> {{ etudiant.matricule }}</p>
+                <p><strong>Classe:</strong> {{ etudiant.classe.nom if etudiant.classe else '-' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">Résultats par Matière</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Matière</th>
+                        <th>Coefficient</th>
+                        <th>Crédit</th>
+                        <th>Notes</th>
+                        <th>Moyenne</th>
+                        <th>Crédit validé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resultat in resultats %}
+                    <tr>
+                        <td><strong>{{ resultat.matiere.nom }}</strong></td>
+                        <td>{{ resultat.matiere.coefficient }}</td>
+                        <td>{{ resultat.matiere.credit }}</td>
+                        <td>
+                            {% if resultat.notes %}
+                                {% for note in resultat.notes %}
+                                <span class="badge bg-secondary me-1">{{ note.valeur }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if resultat.moyenne %}
+                                <span class="badge {% if resultat.moyenne >= 10 %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                    {{ resultat.moyenne }}/20
+                                </span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if resultat.credit_valide %}
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                            {% else %}
+                                <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Moyenne Générale</h5>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-4 {% if moyenne_generale >= 10 %}text-success{% else %}text-danger{% endif %}">
+                    {{ moyenne_generale }}/20
+                </h1>
+                <p class="mb-0">
+                    {% if moyenne_generale >= 16 %}
+                        <span class="badge bg-success fs-6">Mention: Très Bien</span>
+                    {% elif moyenne_generale >= 14 %}
+                        <span class="badge bg-info fs-6">Mention: Bien</span>
+                    {% elif moyenne_generale >= 12 %}
+                        <span class="badge bg-primary fs-6">Mention: Assez Bien</span>
+                    {% elif moyenne_generale >= 10 %}
+                        <span class="badge bg-warning fs-6">Mention: Passable</span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6">Ajourné</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Crédits</h5>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-4">
+                    {{ credits_obtenus }}/{{ total_credits }}
+                </h1>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar {% if credits_obtenus >= total_credits %}bg-success{% elif credits_obtenus >= total_credits/2 %}bg-warning{% else %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {% if total_credits > 0 %}{{ (credits_obtenus/total_credits*100)|round }}{% else %}0{% endif %}%">
+                        {% if total_credits > 0 %}{{ (credits_obtenus/total_credits*100)|round }}{% else %}0{% endif %}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour au Dashboard
+    </a>
+</div>
+{% endblock %}

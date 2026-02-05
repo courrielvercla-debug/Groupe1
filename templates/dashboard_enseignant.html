@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Espace Enseignant - {{ user.prenom }} {{ user.nom }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h3><i class="bi bi-person-badge"></i> Bienvenue, {{ user.prenom }} {{ user.nom }}</h3>
+                <p class="mb-0">Enseignant - Gestion des étudiants</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <a href="{{ url_for('notes') }}" class="text-decoration-none">
+                    <i class="bi bi-clipboard-data text-primary" style="font-size: 2rem;"></i>
+                    <h6 class="card-title text-primary mt-2">Gestion des Notes</h6>
+                    <p class="card-text text-muted small">Saisir et modifier les notes</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <a href="{{ url_for('absences') }}" class="text-decoration-none">
+                    <i class="bi bi-calendar-x text-warning" style="font-size: 2rem;"></i>
+                    <h6 class="card-title text-warning mt-2">Absences</h6>
+                    <p class="card-text text-muted small">Gérer les absences</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <a href="{{ url_for('appreciations') }}" class="text-decoration-none">
+                    <i class="bi bi-chat-quote text-info" style="font-size: 2rem;"></i>
+                    <h6 class="card-title text-info mt-2">Appréciations</h6>
+                    <p class="card-text text-muted small">Ajouter des commentaires</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center border-secondary">
+            <div class="card-body">
+                <a href="{{ url_for('demandes') }}" class="text-decoration-none">
+                    <i class="bi bi-envelope text-secondary" style="font-size: 2rem;"></i>
+                    <h6 class="card-title text-secondary mt-2">Demandes</h6>
+                    <p class="card-text text-muted small">Voir les demandes</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="bi bi-chat-quote"></i> Appréciations Récentes</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_appreciations %}
+                <div class="list-group list-group-flush">
+                    {% for appreciation in recent_appreciations %}
+                    <div class="list-group-item px-0">
+                        <small class="text-muted">{{ appreciation.etudiant.prenom }} {{ appreciation.etudiant.nom }}</small><br>
+                        <small>{{ appreciation.matiere.nom }}: {{ appreciation.commentaire[:50] }}{% if appreciation.commentaire|length > 50 %}...{% endif %}</small><br>
+                        <small class="text-muted">{{ appreciation.date_appreciation.strftime('%d/%m/%Y') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small">Aucune appréciation récente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0"><i class="bi bi-calendar-x"></i> Absences Récentes</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_absences %}
+                <div class="list-group list-group-flush">
+                    {% for absence in recent_absences %}
+                    <div class="list-group-item px-0">
+                        <small class="text-muted">{{ absence.etudiant.prenom }} {{ absence.etudiant.nom }}</small><br>
+                        <small>{{ absence.date_absence.strftime('%d/%m/%Y') }}{% if absence.motif %} - {{ absence.motif }}{% endif %}</small><br>
+                        <small class="{% if absence.justifie %}text-success{% else %}text-danger{% endif %}">
+                            {% if absence.justifie %}Justifiée{% else %}Non justifiée{% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small">Aucune absence récente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="bi bi-envelope"></i> Demandes Récentes</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_demandes %}
+                <div class="list-group list-group-flush">
+                    {% for demande in recent_demandes %}
+                    <div class="list-group-item px-0">
+                        <small class="text-muted">{{ demande.etudiant.prenom }} {{ demande.etudiant.nom }}</small><br>
+                        <small>{{ demande.type_demande }}: {{ demande.description[:40] }}{% if demande.description|length > 40 %}...{% endif %}</small><br>
+                        <small class="{% if demande.statut == 'approuvee' %}text-success{% elif demande.statut == 'rejetee' %}text-danger{% else %}text-warning{% endif %}">
+                            {{ demande.statut.replace('_', ' ').title() }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small">Aucune demande récente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

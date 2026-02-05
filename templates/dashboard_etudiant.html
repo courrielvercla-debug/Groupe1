@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Espace - {{ etudiant.prenom }} {{ etudiant.nom }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3><i class="bi bi-person-circle"></i> Bienvenue, {{ etudiant.prenom }} {{ etudiant.nom }}</h3>
+                <p class="mb-0">Matricule: {{ etudiant.matricule }} | Classe: {{ etudiant.classe.nom if etudiant.classe else '-' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Mes Notes</h5>
+            </div>
+            <div class="card-body">
+                {% if notes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Matière</th>
+                                <th>Note</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for note in notes %}
+                            <tr>
+                                <td><strong>{{ note.matiere.nom }}</strong></td>
+                                <td>
+                                    <span class="badge {% if note.valeur >= 10 %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                        {{ note.valeur }}/20
+                                    </span>
+                                </td>
+                                <td>{{ note.type_evaluation }}</td>
+                                <td>{{ note.date_ajout.strftime('%d/%m/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune note disponible pour le moment.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-envelope"></i> Mes Demandes</h5>
+            </div>
+            <div class="card-body">
+                {% if demandes %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in demandes %}
+                            <tr>
+                                <td>
+                                    {% if demande.type_demande == 'certificat_scolarite' %}
+                                    Certificat de Scolarité
+                                    {% elif demande.type_demande == 'attestation_reussite' %}
+                                    Attestation de Réussite
+                                    {% elif demande.type_demande == 'releve_notes' %}
+                                    Relevé de Notes
+                                    {% elif demande.type_demande == 'convention_stage' %}
+                                    Convention de Stage
+                                    {% else %}
+                                    {{ demande.type_demande }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.description[:50] }}{% if demande.description|length > 50 %}...{% endif %}</td>
+                                <td>
+                                    {% if demande.statut == 'en_attente' %}
+                                    <span class="badge bg-warning">En Attente</span>
+                                    {% elif demande.statut == 'approuvee' %}
+                                    <span class="badge bg-success">Approuvée</span>
+                                    {% elif demande.statut == 'rejetee' %}
+                                    <span class="badge bg-danger">Rejetée</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.date_soumission.strftime('%d/%m/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune demande soumise.</p>
+                {% endif %}
+                <a href="{{ url_for('demandes') }}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-plus-circle"></i> Faire une nouvelle demande
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{{ url_for('bulletin', etudiant_id=etudiant.id) }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-file-earmark-text"></i> Consulter mon bulletin complet
+    </a>
+</div>
+{% endblock %}
